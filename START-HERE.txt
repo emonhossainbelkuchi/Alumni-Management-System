@@ -1,0 +1,31 @@
+Realtime Alumni Management Project - Upgraded
+
+How to run:
+1. Start MongoDB on your computer.
+2. Open terminal in this folder:
+   C:\Users\hp\Documents\Codex\2026-05-19\files-mentioned-by-the-user-realtime\Realtime Alumni Management Project
+3. Run:
+   npm start
+4. Open:
+   http://localhost:3000
+
+Admin login:
+Password: admin123
+
+Main upgrades:
+- Modern Alumni Nexus dashboard UI
+- Live realtime connection status
+- Live public stats for total alumni, paid members, and revenue
+- Live activity feed for registrations, payments, profile edits, admin changes, and deletes
+- Realtime admin dashboard refresh using Socket.IO
+- Student dashboard with profile, payment status, and instant roll generation
+- Admin search, paid-only filter, add/edit/delete workflow
+- Responsive layout for desktop and mobile
+
+Important files:
+- server.js
+- Public/index.html
+- Public/style.css
+- Public/script.js
+
+Created by Codex on 2026-05-19.

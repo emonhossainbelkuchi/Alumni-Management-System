@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni management System | Alumni Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header class="app-shell">
+    <nav class="navbar">
+      <button class="brand" onclick="showView('home')" aria-label="Go home">
+        <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>
+        <span>
+          <strong>Alumni Management System</strong>
+          <small> Alumni command center</small>
+        </span>
+      </button>
+      <div class="nav-links" aria-label="Main navigation">
+        <button class="nav-link active" data-view="home" onclick="showView('home')"><i class="fa-solid fa-chart-pie"></i> Home</button>
+        <button class="nav-link" data-view="register" onclick="showView('register')"><i class="fa-solid fa-user-plus"></i> Register</button>
+        <button class="nav-link" data-view="login" onclick="showView('login')"><i class="fa-solid fa-id-card"></i> Student</button>
+        <button class="nav-link" data-view="admin" onclick="showView('admin')"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+      </div>
+      <div class="connection-pill" id="connectionStatus">
+        <span class="pulse"></span>
+        Connecting
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"> Alumni operations</p>
+          <h1>Manage every alumni record, payment, roll and update.</h1>
+          <p class="hero-text">A polished dashboard for registrations, graduation years, job updates, payment tracking, revenue visibility, and instant activity updates.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="showView('register')"><i class="fa-solid fa-user-plus"></i> Register Alumni</button>
+            <button class="btn-outline" onclick="showView('admin')"><i class="fa-solid fa-gauge-high"></i> Open Admin</button>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="mini-topline">
+            <span>Reunion Entry</span>
+            <strong id="lastSync">🌏 now</strong>
+          </div>
+          <div class="live-grid" id="publicStats">
+            <article class="metric-card"><span>Total Alumni</span><strong>0</strong></article>
+            <article class="metric-card"><span>Paid Members</span><strong>0</strong></article>
+            <article class="metric-card"><span>Revenue</span><strong>BDT 0</strong></article>
+          </div>
+          <div class="activity-panel">
+            <div class="section-title">
+              <h2> Activity</h2>
+              <span id="activityCount">Waiting for updates</span>
+            </div>
+            <div id="activityFeed" class="activity-feed"></div>
+          </div>
+        </div>
+      </div>
+      <div class="feature-strip">
+        <article><i class="fa-solid fa-bolt"></i><strong>Instant Sync</strong><span>Admin tables and public metrics update as events happen.</span></article>
+        <article><i class="fa-solid fa-money-check-dollar"></i><strong>Payment Flow</strong><span>bKash/Nagad confirmation generates rolls immediately.</span></article>
+        <article><i class="fa-solid fa-briefcase"></i><strong>Career Profiles</strong><span>Alumni can keep jobs, passing year, and profile photos current.</span></article>
+      </div>
+    </section>
+
+    <section id="view-register" class="view">
+      <div class="split-layout">
+        <div class="page-intro">
+          <p class="eyebrow">Create alumni profile</p>
+          <h1>Register once. Stay connected always.</h1>
+          <p>Every new registration appears instantly in admin views and the live activity stream.</p>
+        </div>
+        <form id="registerForm" class="form-card" enctype="multipart/form-data">
+          <div class="form-row">
+            <label>Full Name<input type="text" id="regName" class="form-input" required></label>
+            <label>Email<input type="email" id="regEmail" class="form-input" required></label>
+          </div>
+          <div class="form-row">
+            <label>Phone<input type="tel" id="regPhone" class="form-input" required></label>
+            <label>Class<input type="text" id="regClass" class="form-input" placeholder="Honours, Masters" required></label>
+          </div>
+          <label>Address<textarea id="regAddress" class="form-input" rows="3" placeholder="Enter Your Address"></textarea></label>
+          <div class="form-row">
+            <label>Passing Year<input type="number" id="regYear" class="form-input" placeholder="2026"></label>
+            <label>Current Job<input type="text" id="regJob" class="form-input" placeholder="Software Engineer"></label>
+          </div>
+          <label>Profile Picture<input type="file" id="regImage" class="file-input" accept="image/*"></label>
+          <button type="button" class="btn-primary full" onclick="registerStudent()"><i class="fa-solid fa-paper-plane"></i> Submit Registration</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-login" class="view">
+      <div class="center-layout">
+        <div class="form-card compact">
+          <p class="eyebrow">Student dashboard</p>
+          <h2>Access your alumni profile</h2>
+          <label>Email<input type="email" id="loginEmail" class="form-input" placeholder="name@example.com"></label>
+          <button class="btn-primary full" onclick="studentLogin()"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="studentDashboard" class="student-dashboard">
+      <div class="dashboard-header">
+        <div>
+          <p class="eyebrow">Student portal</p>
+          <h1>Your profile and payment status</h1>
+        </div>
+        <button class="btn-outline" onclick="logoutStudent()"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</button>
+      </div>
+      <div class="dashboard-grid">
+        <div id="studentProfile"></div>
+        <div id="paymentSection"></div>
+      </div>
+    </section>
+
+    <section id="view-admin" class="view">
+      <div class="admin-layout">
+        <div class="dashboard-header">
+          <div>
+            <p class="eyebrow">Admin command center</p>
+            <h1>Alumni management System</h1>
+          </div>
+          <div class="button-row">
+            <button class="btn-outline" onclick="openAddStudentModal()"><i class="fa-solid fa-plus"></i> Add Student</button>
+            <button class="btn-danger" onclick="adminLogout()"><i class="fa-solid fa-lock"></i> Logout</button>
+          </div>
+        </div>
+        <div id="adminStats" class="stats-grid"></div>
+        <div class="toolbar">
+          <div class="segmented-control">
+            <button id="btnAllStudents" class="filter-btn active" onclick="showAdminList('all')">All Students</button>
+            <button id="btnPaymentList" class="filter-btn" onclick="showAdminList('paid')">Paid Only</button>
+          </div>
+          <label class="search-box"><i class="fa-solid fa-search"></i><input id="adminSearch" type="search" placeholder="Search alumni..." oninput="renderCurrentList()"></label>
+        </div>
+        <div id="adminListContainer" class="table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="gallery-section">
+    <div class="section-title centered">
+      <h2>Campus Moments</h2>
+      <span>Visual memories for your alumni network</span>
+    </div>
+    <div class="carousel-container">
+      <div class="carousel-track" id="carouselTrack"></div>
+      <button class="carousel-btn prev" id="prevBtn" aria-label="Previous image"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="carousel-btn next" id="nextBtn" aria-label="Next image"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div class="dots" id="dotsContainer"></div>
+  </section>
+
+  <footer class="site-footer">
+    <!-- <strong>Alumni Management</strong> -->
+    <p class="text-center">&copy;This is developed by Md Emon Hossain Batch69 C#.</p>
+  </footer>
+
+  <div id="loginModal" class="modal">
+    <div class="modal-content compact">
+      <button class="modal-close" onclick="closeLoginModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <p class="eyebrow">Admin access</p>
+      <h3>Enter password</h3>
+      <input type="password" id="adminPwd" class="form-input" placeholder="Password">
+      <button class="btn-primary full" onclick="adminLogin()">Login</button>
+      <small class="hint">Default password: admin123</small>
+    </div>
+  </div>
+
+  <div id="paymentModal" class="modal">
+    <div class="modal-content compact">
+      <button class="modal-close" onclick="closePaymentModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <p class="eyebrow">Registration fee</p>
+      <h3>Complete payment</h3>
+      <select id="payMethod" class="form-select">
+        <option value="bkash">bKash</option>
+        <option value="nagad">Nagad</option>
+      </select>
+      <input type="text" id="payNumber" class="form-input" placeholder="Mobile Number">
+      <input type="text" id="transactionId" class="form-input" placeholder="Transaction ID">
+      <button class="btn-primary full" onclick="submitPayment()">Confirm Payment</button>
+    </div>
+  </div>
+
+  <div id="editProfileModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeEditProfileModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <h3>Edit Profile</h3>
+      <div class="form-row">
+        <input type="text" id="editName" class="form-input" placeholder="Name">
+        <input type="tel" id="editPhone" class="form-input" placeholder="Phone">
+      </div>
+      <textarea id="editAddress" class="form-input" rows="2" placeholder="Address"></textarea>
+      <div class="form-row">
+        <input type="text" id="editClass" class="form-input" placeholder="Class">
+        <input type="number" id="editYear" class="form-input" placeholder="Passing Year">
+      </div>
+      <input type="text" id="editJob" class="form-input" placeholder="Current Job">
+      <input type="file" id="editImage" class="file-input" accept="image/*">
+      <button class="btn-primary full" onclick="updateProfile()">Update Profile</button>
+    </div>
+  </div>
+
+  <div id="adminStudentModal" class="modal">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeAdminStudentModal()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+      <h3 id="adminModalTitle">Add Student</h3>
+      <input type="hidden" id="adminStudentId">
+      <div class="form-row">
+        <input type="text" id="adminName" class="form-input" placeholder="Full Name">
+        <input type="email" id="adminEmail" class="form-input" placeholder="Email">
+      </div>
+      <div class="form-row">
+        <input type="tel" id="adminPhone" class="form-input" placeholder="Phone">
+        <input type="text" id="adminClass" class="form-input" placeholder="Class">
+      </div>
+      <textarea id="adminAddress" class="form-input" rows="2" placeholder="Address"></textarea>
+      <div class="form-row">
+        <input type="number" id="adminYear" class="form-input" placeholder="Passing Year">
+        <input type="text" id="adminJob" class="form-input" placeholder="Current Job">
+      </div>
+      <div class="form-row">
+        <input type="text" id="adminRoll" class="form-input" placeholder="Roll">
+        <label class="checkline"><input type="checkbox" id="adminIsPaid"> Paid</label>
+      </div>
+      <input type="file" id="adminImage" class="file-input" accept="image/*">
+      <button class="btn-primary full" onclick="submitAdminStudent()">Save Student</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/script.js"></script>
+</body>
+</html>
